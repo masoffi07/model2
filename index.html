@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة تعلم اللغة العربية - Modul Kelas Proyektor</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER STATUS -->
+    <header>
+        <h1>العَرَبِيَّةُ التَّفَاعُلِيَّةُ <small style="font-size: 0.85rem; font-family:'Poppins';">(Modul Kelas / Proyektor)</small></h1>
+        <div class="active-player-badge">
+            🎯 Giliran Main: <strong id="current-player-tag">Belum Dipilih</strong>
+        </div>
+    </header>
+
+    <container>
+        <!-- 1. DASHBOARD UTAMA -->
+        <div id="view-dashboard" class="view active">
+            
+            <div class="card header-card">
+                <h2>🏫 Panel Kontrol Kelas & Registrasi</h2>
+                <p>Tambah nama siswa atau kelompok (pisahkan dengan koma untuk menambah banyak nama sekaligus):</p>
+
+                <div class="input-group">
+                    <select id="input-player-type" dir="ltr">
+                        <option value="kelompok">👥 Kelompok</option>
+                        <option value="individu">👤 Individu</option>
+                    </select>
+                    <input type="text" id="input-player-name" placeholder="Contoh: Kelompok A, Kelompok B atau Ahmad, Siti, Budi..." dir="ltr">
+                    <button class="btn btn-accent" onclick="addPlayer()">+ Tambah</button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                
+                <!-- KOLOM KIRI: PAPAN SKOR & KOTAK ACAK -->
+                <div class="card scoreboard-card">
+                    <div class="scoreboard-header">
+                        <h3>🏆 Papan Skor Kelas</h3>
+                        <button class="btn btn-spin" onclick="openPickerModal()">🎰 Acak Giliran</button>
+                    </div>
+
+                    <!-- TAB SELECTOR KELOMPOK / INDIVIDU -->
+                    <div class="tab-container">
+                        <button class="tab-btn active" id="tab-btn-kelompok" onclick="switchScoreTab('kelompok')">👥 Kelompok (<span id="count-kelompok">0</span>)</button>
+                        <button class="tab-btn" id="tab-btn-individu" onclick="switchScoreTab('individu')">👤 Individu (<span id="count-individu">0</span>)</button>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table class="score-table" dir="ltr">
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Skor</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="player-table-body">
+                                <!-- Data dimuat dinamis -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: ZONA PERMAINAN -->
+                <div class="card zones-card">
+                    <h3>🎮 Pilih Zona Permainan</h3>
+                    <p style="font-size:0.85rem; color:#6b7280; margin-bottom:1.2rem;">Target: Capai Skor 100 sebelum Waktu Habis!</p>
+
+                    <div class="zone-buttons-list">
+                        <div class="zone-item-btn" onclick="launchGame('mufrodat')">
+                            <span class="zone-icon">🧩</span>
+                            <div>
+                                <h4>Zona 1: Mufrodat</h4>
+                                <small>Teka-Teki Kartu Memori Kosakata</small>
+                            </div>
+                        </div>
+
+                        <div class="zone-item-btn" onclick="launchGame('istima')">
+                            <span class="zone-icon">🔊</span>
+                            <div>
+                                <h4>Zona 2: Istima'</h4>
+                                <small>Tebak Suara Audio & Imla'</small>
+                            </div>
+                        </div>
+
+                        <div class="zone-item-btn" onclick="launchGame('kalam')">
+                            <span class="zone-icon">🎙️</span>
+                            <div>
+                                <h4>Zona 3: Kalam</h4>
+                                <small>Uji Pelafalan Mikrofon / Hiwar</small>
+                            </div>
+                        </div>
+
+                        <div class="zone-item-btn" onclick="launchGame('qiraah')">
+                            <span class="zone-icon">📖</span>
+                            <div>
+                                <h4>Zona 4: Qira'ah & Tarkib</h4>
+                                <small>Puzzle Susun Kalimat & Kuis Teks</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 2. ARENA GAMEPLAY PROYEKTOR -->
+        <div id="view-gameplay" class="view">
+            <div class="card gameplay-card">
+                <button class="btn btn-back" onclick="switchView('view-dashboard')">⬅ Kembali ke Panel Skor</button>
+                
+                <div class="game-header-info">
+                    <h2 id="active-game-title">Nama Game</h2>
+                    
+                    <!-- HUD REALTIME SKOR & TIMER -->
+                    <div class="hud-container">
+                        <div class="hud-box hud-player">
+                            <span class="hud-label">PEMAIN AKTIF</span>
+                            <span class="hud-value" id="hud-player-name">-</span>
+                        </div>
+                        <div class="hud-box hud-score">
+                            <span class="hud-label">SKOR SAAT INI</span>
+                            <span class="hud-value" id="hud-player-score">0 / 100</span>
+                        </div>
+                        <div class="hud-box hud-timer" id="hud-timer-box">
+                            <span class="hud-label">SISA WAKTU</span>
+                            <span class="hud-value" id="hud-timer-display">60 detik</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ARENA GAME -->
+                <div id="game-arena" class="game-arena"></div>
+
+                <div id="game-feedback" class="feedback"></div>
+            </div>
+        </div>
+
+    </container>
+
+    <!-- MODAL MESIN KOTAK ACAK NAMA (SLOT MACHINE PICKER) -->
+    <div id="modal-picker" class="modal-overlay">
+        <div class="modal-content">
+            <h2>🎰 Mesin Pengacak Giliran Main</h2>
+            <p style="margin-bottom: 1.5rem;">Memilih dari daftar tab: <strong id="picker-category-label">Kelompok</strong></p>
+            
+            <div class="slot-display-card" id="slot-display-box">
+                <span id="slot-name-text">Siap Mengacak...</span>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <button class="btn btn-accent btn-lg glow-btn" id="btn-start-picker" onclick="startSlotPicker()">🎲 ACAK NAMA SEKARANG!</button>
+                <button class="btn btn-back" onclick="closePickerModal()">Tutup</button>
+            </div>
+            
+            <div id="winner-announcement" class="winner-text"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
